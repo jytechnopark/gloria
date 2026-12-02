@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The emcee signs in with Email/Password; players are anonymous.
+    function isAdmin() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function gameState() {
+      return get(/databases/$(database)/documents/game/state).data;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function isMember() {
+      return signedIn() && request.auth.uid in resource.data.members;
+    }
+
+    function votingOpen(g) {
+      return g.status == 'playing' && g.phase == 'question' && g.get('paused', false) == false;
+    }
+
+    // A member may only set their own vote for the current round, stamped with server time.
+    function voting() {
+      let g = gameState();
+      let key = 'r' + string(g.round);
+      let before = resource.data.votes.get(key, {});
+      let after = request.resource.data.votes.get(key, {});
+      return isMember() && votingOpen(g)
+        && changedKeys().hasOnly(['votes', 'updatedAt'])
+        && request.resource.data.votes.diff(resource.data.votes).affectedKeys().hasOnly([key])
+        && after.diff(before).affectedKeys().hasOnly([request.auth.uid])
+        && after[request.auth.uid].o is int
+        && after[request.auth.uid].t == request.time;
+    }
+
+    // The Gift of Grace: once per team, only for the round that is currently open.
+    function usingGift() {
+      let g = gameState();
+      return isMember() && votingOpen(g)
+        && resource.data.giftRound == null
+        && request.resource.data.giftRound == g.round
+        && changedKeys().hasOnly(['giftRound', 'updatedAt']);
+    }
+
+    // "I found my team" toggle — only your own entry.
+    function markingReady() {
+      return isMember()
+        && changedKeys().hasOnly(['members', 'updatedAt'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.members[request.auth.uid].name == resource.data.members[request.auth.uid].name;
+    }
+
+    // Late registrants add themselves to a team that still has room.
+    function joining() {
+      return signedIn()
+        && !(request.auth.uid in resource.data.members)
+        && changedKeys().hasOnly(['members', 'updatedAt'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.members.size() <= 6;
+    }
+
+    match /game/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /players/{uid} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+        && request.resource.data.company is string && request.resource.data.company.size() <= 40);
+      allow delete: if isAdmin();
+    }
+
+    // Optional phone numbers: private to the player and the emcee.
+    match /contacts/{uid} {
+      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // Private collaboration clues.
+    match /secrets/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    match /teams/{teamId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || voting() || usingGift() || markingReady() || joining();
+    }
+  }
+}

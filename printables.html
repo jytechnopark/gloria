@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join poster · GLORIA 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <style>
+    body { margin: 0; background: #e9eef6; font-family: Inter, system-ui, sans-serif; }
+    .controls { max-width: 210mm; margin: 1rem auto; display: flex; gap: 1rem; align-items: center; }
+    .controls button { font: inherit; font-weight: 700; padding: .6rem 1rem; border-radius: 10px; border: 0; background: #f4c430; cursor: pointer; }
+    .poster { width: 210mm; height: 297mm; margin: 0 auto 1rem; background: radial-gradient(ellipse at 70% 10%, #2a2140, #0b1426 60%); color: #eef1f7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; break-after: page; }
+    .eyebrow { color: #f4c430; font-weight: 800; letter-spacing: .3em; font-size: 16pt; }
+    h1 { font-size: 46pt; margin: 4mm 0 2mm; }
+    .star { font-size: 60pt; }
+    .qr { background: #fff; padding: 8mm; border-radius: 8mm; margin: 10mm 0 6mm; }
+    .qr svg { width: 110mm; height: 110mm; display: block; }
+    p { font-size: 16pt; max-width: 160mm; line-height: 1.5; color: #cfd6e4; }
+    .tag { color: #f6d77a; font-weight: 700; font-size: 18pt; }
+    @media print { @page { size: A4; margin: 0; } body { background: none; } .controls { display: none; } .poster { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <label>Copies <input type="number" id="copies" value="2" min="1" max="20" style="width:4rem" /></label>
+    <button id="print">Print</button>
+  </div>
+  <div id="out"></div>
+  <script>
+    const url = new URL("index.html", location.href).href;
+    function render() {
+      let svg = "";
+      if (window.qrcode) {
+        const qr = qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        svg = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+      }
+      const n = Math.max(1, Math.min(20, Number(document.getElementById("copies").value) || 1));
+      const poster = `<div class="poster"><div class="star">⭐</div><div class="eyebrow">GLORIA 2026</div><h1>Follow the Star</h1>
+        <p>Scan to join the journey to Bethlehem. Register with your name and company, and you'll be placed in a random team.</p>
+        <div class="qr">${svg}</div><p style="font-family:monospace;font-size:12pt">${url}</p>
+        <div class="tag">One Star. Many Teams. One Destination.</div></div>`;
+      document.getElementById("out").innerHTML = poster.repeat(n);
+    }
+    document.getElementById("copies").addEventListener("input", render);
+    document.getElementById("print").onclick = () => window.print();
+    render();
+  </script>
+</body>
+</html>

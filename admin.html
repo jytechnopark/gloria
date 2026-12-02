@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emcee Panel · GLORIA 2026</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="dark">
+  <div class="admin">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="eyebrow">GLORIA 2026</div><h1>🎙️ Emcee Panel · Follow the Star</h1></div>
+      <div class="row">
+        <a class="btn" href="leaderboard.html" target="_blank">Projector ↗</a>
+        <a class="btn" href="printables.html" target="_blank">Join poster ↗</a>
+        <button class="ghost small" id="signout">Sign out</button>
+      </div>
+    </div>
+    <div id="modeNote" class="muted"></div>
+
+    <div class="card hidden" id="login">
+      <h3>Sign in</h3>
+      <form id="loginForm" style="max-width:380px">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="username" required />
+        <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required />
+        <div class="error" id="loginErr"></div>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </div>
+
+    <div id="panel" class="hidden" style="display:grid;gap:1rem">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="big-status" id="status">…</div>
+          <span class="timer-pill" id="timer" style="font-size:1.3rem">–</span>
+        </div>
+        <div class="row" style="margin-top:1rem" id="controls"></div>
+        <label class="row" style="margin-top:.8rem;font-weight:500"><input type="checkbox" id="auto" checked style="width:auto" /> Auto-advance rounds (keep this tab open — it runs the game clock)</label>
+      </div>
+
+      <div class="card hidden" id="roundCard"></div>
+
+      <div class="card">
+        <h3>📣 Broadcast to all phones &amp; the projector</h3>
+        <div class="row">
+          <input id="msg" placeholder="Message…" style="flex:1;min-width:240px" maxlength="120" />
+          <button class="primary" id="sendMsg">Send</button>
+          <button id="clearMsg">Clear</button>
+        </div>
+        <div class="row" style="margin-top:.6rem" id="presets"></div>
+      </div>
+
+      <div class="card">
+        <h3>👥 Teams (<span id="teamCount">0</span>)</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>#</th><th>Team</th><th>Members</th><th>Distance</th><th>Last round</th><th>Gift</th><th>Travelled like</th></tr></thead>
+            <tbody id="teams"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:.85rem">Remove a member (×) if their phone has died so the team isn't waiting on their vote. People who register late are added to the smallest team automatically.</p>
+      </div>
+
+      <div class="card">
+        <h3>📝 Registrations (<span id="playerCount">0</span>)</h3>
+        <div style="overflow-x:auto;max-height:320px">
+          <table>
+            <thead><tr><th>Name</th><th>Company</th><th>Phone</th><th>Team</th></tr></thead>
+            <tbody id="players"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card script">
+        <details open>
+          <summary>🎤 Emcee script</summary>
+          <h3 style="margin-top:1rem">Opening (≈30 sec)</h3>
+          <p>“Two thousand years ago, a star rose over Bethlehem, and very different people followed it: shepherds, wise men, a young couple from Nazareth. Tonight we follow that star together. Scan the code, register, and you'll be placed at random in a team of four or five. Find your teammates, and then for 10 rounds you'll discuss, vote on your own phones, and move your team towards Bethlehem. Two collaboration rounds give secret clues to two of you, so talk to each other! Every team has one <b>Gift of Grace</b> that doubles a round's distance. Use it wisely.”</p>
+          <h3>During the game</h3>
+          <p>Read each question aloud when a round opens. After each reveal, the phones show a one-line reflection, and you can echo it in a sentence (the reflections are listed in the round card above while it's live).</p>
+          <h3>Closing reflection (≈60 sec)</h3>
+          <p><b>1. One Star, many travellers.</b> “The shepherds were poor and the wise men were rich. One group lived nearby and the other came from far away. They were nothing alike, yet the same star led them all to the same child. Tonight you were put in teams with people you may never have met, and you found your way together. That is Christmas: God gathering very different people around one light.”</p>
+          <p><b>2. Grace makes the difference.</b> “Every team had a Gift of Grace that doubled the distance, and it wasn't earned. Christmas is exactly that: a gift we couldn't earn, <i>Emmanuel, God with us</i>. Like the wise men, may we go home ‘by another way’, changed by what we've seen.”</p>
+          <h3>Awards</h3>
+          <p>🏆 Greatest distance (top 3 on the projector) · then ask: “Raise your hand if your team travelled like Mary… Joseph… the shepherds… the wise men!”</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--bad)">Danger zone</h3>
+        <div class="row">
+          <button class="danger" id="resetGame">Reset game (keep registrations)</button>
+          <button class="danger" id="resetAll">Delete everything</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
